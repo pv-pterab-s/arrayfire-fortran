@@ -10,7 +10,7 @@ $(AF_FORT_FILE): $(AF_FORT_PATH)/src/arrayfire.f90
 
 $(AF_FORT_LIB): $(AF_FORT_PATH)/src/fortran_wrapper.cpp
 	@echo Building $(shell (basename $@))
-	@gfortran -shared -fPIC $< $(AF_CFLAGS) -L$(AF_LIB_PATH) -l$(AF_LIB_NAME) -o $@
+	@$(CXX) $(SHARED_LDFLAGS) -fPIC $< $(AF_CFLAGS) -L$(AF_LIB_PATH) -l$(AF_LIB_NAME) -Wl,-rpath,$(AF_LIB_PATH) -o $@
 
 clean:
 	rm -f $(AF_FORT_LIB)

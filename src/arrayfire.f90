@@ -2745,7 +2745,7 @@ contains
     if (present(d3)) R%shape(3) = d3
     if (present(d4)) R%shape(4) = d4
 
-    call af_arr_t(R%ptr, A%ptr, R%shape, err)
+    call af_arr_reorder(R%ptr, A%ptr, R%shape, err)
   end function array_reorder
 
   !> Sort an array

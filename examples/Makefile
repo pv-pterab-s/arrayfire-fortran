@@ -5,7 +5,12 @@ AF_FORT_BIN_DIR?=$(AF_FORT_PATH)/bin
 -include $(AF_FORT_PATH)/common.mk
 
 AF_FORT_MOD = $(AF_FORT_LIB_PATH)/arrayfire.f90
+UNAME_S := $(shell uname -s)
+ifeq ($(UNAME_S),Darwin)
+LDFLAGS += -L$(AF_FORT_LIB_PATH) -l$(AF_FORT) -L$(AF_LIB_PATH) -l$(AF_LIB_NAME)
+else
 LDFLAGS += -Wl,--no-as-needed -L$(AF_FORT_LIB_PATH) -l$(AF_FORT) -L$(AF_LIB_PATH) -l$(AF_LIB_NAME)
+endif
 LDFLAGS += -Wl,-rpath,$(AF_FORT_LIB_PATH),-rpath,$(abspath $(AF_FORT_LIB_PATH))
 LDFLAGS += -Wl,-rpath,$(AF_LIB_PATH),-rpath,$(abspath $(AF_LIB_PATH))
 
@@ -20,7 +25,7 @@ $(AF_FORT_BIN_DIR)/.flag:
 
 $(AF_FORT_BIN_DIR)/%: $(AF_FORT_EXAMPLE_DIR)/%.f90 $(AF_FORT_MOD) $(AF_FORT_BIN_DIR)/.flag
 	@echo Building $(shell (basename $@))
-	@gfortran -L$(AF_PATH)/$(LIB) $(CFLAGS) $(LDFLAGS) $(AF_FORT_MOD) -o $@ $<
+	@$(FC) -L$(AF_PATH)/$(LIB) $(CFLAGS) $(LDFLAGS) $(AF_FORT_MOD) -o $@ $<
 
 clean:
 	rm -f $(BIN)

@@ -5,7 +5,7 @@
 #include <algorithm>
 
 using namespace af;
-using namespace std;
+using std::vector;
 
 typedef struct node {
     void *curr;
