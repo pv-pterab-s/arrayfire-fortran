@@ -9,8 +9,8 @@ using std::vector;
 
 typedef struct node {
     void *curr;
-    struct node *left;
-    struct node *right;
+    void *left;
+    void *right;
     bool cleanup;
 } Node;
 
@@ -21,8 +21,8 @@ void destroy(void *ptr)
     for (int i = 0; i < vec.size(); i++){
 
         if (vec[i].curr == ptr) {
-            if (vec[i].left ) destroy(vec[i].left->curr );
-            if (vec[i].right) destroy(vec[i].right->curr);
+            if (vec[i].left ) destroy(vec[i].left);
+            if (vec[i].right) destroy(vec[i].right);
             delete (array *)vec[i].curr;
             vec[i].cleanup = true;
             return;
@@ -46,8 +46,8 @@ void cleanup(void *ptr)
     int l = getnode(ptr);
     if (l < 0) return;
 
-    if (vec[l].left ) destroy(vec[l].left->curr );
-    if (vec[l].right) destroy(vec[l].right->curr);
+    if (vec[l].left ) destroy(vec[l].left);
+    if (vec[l].right) destroy(vec[l].right);
     vec[l].cleanup = true;
 
     vec.erase(std::remove_if(vec.begin(), vec.end(), iscleanup), vec.end());
@@ -57,8 +57,8 @@ void vec_add(void *dst, void *in1=NULL, void *in2=NULL)
 {
     int l = getnode(in1);
     int r = getnode(in2);
-    Node *left  = (l < 0) ? NULL : &vec[l];
-    Node *right = (r < 0) ? NULL : &vec[r];
+    void *left  = (l < 0) ? NULL : vec[l].curr;
+    void *right = (r < 0) ? NULL : vec[r].curr;
     Node n = {dst, left, right, false};
     vec.push_back(n);
 }
@@ -101,9 +101,9 @@ extern "C" {
     void af_arr_copy_(void **dst, void **src, int *err)
     {
         try {
-            if (*dst) delete (array *)*dst;
+            if (*dst && *dst != *src) delete (array *)*dst;
             *dst = *src;
-            cleanup(*dst);
+            vec_add(*dst);
         } catch (af::exception& ex) {
             *err = 2;
             printf("%s\n", ex.what());
